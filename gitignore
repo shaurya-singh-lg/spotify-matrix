@@ -1,0 +1,14 @@
+# Credentials — never commit
+.env
+
+# OAuth token cache
+.cache/
+*.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# SD card images
+*.img

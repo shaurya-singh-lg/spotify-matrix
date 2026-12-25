@@ -1,0 +1,26 @@
+[Unit]
+Description=Spotify Matrix Display
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/shsin/spotify-matrix
+
+# The matrix bindings install into the *user's* ~/.local, which root does not
+# search. Without this the service dies instantly with
+# "No module named 'rgbmatrix'". Check the python version matches:
+#   python3 -c "import rgbmatrix; print(rgbmatrix.__file__)"
+Environment=PYTHONPATH=/home/shsin/.local/lib/python3.13/site-packages
+
+# --poll-seconds 10 is deliberate. The script's default of 2.0 is 43,200 API
+# calls a day and earns a 429 within about a day of continuous running.
+# Use adafruit-hat-pwm instead of adafruit-hat if the GPIO4->GPIO18 mod is done.
+ExecStart=/home/shsin/spotify-matrix/.venv/bin/python /home/shsin/spotify-matrix/spotify_matrix.py --rows 64 --cols 64 --chain-length 1 --parallel 1 --gpio-slowdown 4 --no-hardware-pulse --hardware-mapping adafruit-hat --poll-seconds 10
+
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
